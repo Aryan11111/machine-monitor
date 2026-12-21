@@ -1,6 +1,9 @@
 import pytest 
+import math
 from sensor import Sensor, is_valid
 from storage import save_readings, load_readings
+from simulator import simulated_reading
+
 
 def make_temp():
     return Sensor("temperature", "°C", 20.0, 90.0)
@@ -55,4 +58,12 @@ def test_load_missing_file_leaves_sensors_empty(tmp_path):
     s = [Sensor("temperature", "°C", 20.0, 90.0)]
     load_readings(s, tmp_path / "missing.json")
     assert s[0].readings == []  
-    
+
+def test_simulated_reading_are_valid_numbers_or_known_faults():
+    bad = 0
+    for _ in range(1000):
+        v = simulated_reading(20.0, 90.0)
+        if not is_valid(v):
+            bad += 1
+            assert v is None or v == "ERR" or (isinstance(v, float) and math.isnan(v))
+        assert bad < 150  

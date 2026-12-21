@@ -1,4 +1,9 @@
+import os
 from sensor import Sensor
+from storage import save_readings, load_readings
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_FILE = os.path.join(BASE_DIR, "data.json")
 
 sensors = [
     Sensor("temperature", "°C", 20.0, 90.0),
@@ -6,15 +11,7 @@ sensors = [
     Sensor("flow", "L/min", 10.0, 50.0)
 ]
 
-temperature_readings = [72.5, 74.0, 91.2, 68.3, 15.0, 88.9]
-pressure_readings = [4.0, 4.5, 8.5, 0.8, 5.0]
-flow_readings = [20.0, 25.0, 30.0, 35.0, 40.0, 45.0]
-
-# Step 1: put each list into its sensor
-all_readings = [temperature_readings, pressure_readings, flow_readings]
-for s, readings in zip(sensors, all_readings):
-    for r in readings:
-        s.add_reading(r)
+load_readings(sensors, DATA_FILE)
 
 # Step 2: ask for one new reading per sensor
 for s in sensors:
@@ -23,6 +20,8 @@ for s in sensors:
         s.add_reading(value)
     except ValueError:
         print("Invalid input. Please enter a valid number.")
+
+save_readings(sensors, DATA_FILE)
 
 # Step 3: print the results
 for s in sensors:

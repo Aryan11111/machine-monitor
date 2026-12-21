@@ -1,5 +1,6 @@
 import pytest 
 from sensor import Sensor, is_valid
+from storage import save_readings, load_readings
 
 def make_temp():
     return Sensor("temperature", "°C", 20.0, 90.0)
@@ -39,3 +40,19 @@ def test_all_bad_readings():
     for r in ["ERR", None, float("nan")]:
         s.add_reading(r)
     assert s.count_statuses() == (0, 0, 0, 3)
+
+def test_save_and_load_roundtrip(tmp_path):
+    f = tmp_path / "data.json"
+    a = [Sensor("temperature", "°C", 20.0, 90.0)]
+    a[0].add_reading(72.5)
+    save_readings(a, f)
+
+    b = [Sensor("temperature", "°C", 20.0, 90.0)]
+    load_readings(b, f)
+    assert b[0].readings == [72.5]
+
+def test_load_missing_file_leaves_sensors_empty(tmp_path):
+    s = [Sensor("temperature", "°C", 20.0, 90.0)]
+    load_readings(s, tmp_path / "missing.json")
+    assert s[0].readings == []  
+    

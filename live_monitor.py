@@ -1,7 +1,13 @@
 import time
+import os
+from db import connect, save_reading
 from datetime import datetime
 from sensor import Sensor, is_valid
 from simulator import simulated_reading
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_FILE = os.path.join(BASE_DIR, "readings.db")
+conn = connect(DATA_FILE)
 
 sensors = [
     Sensor("temperature", "°C", 20.0, 90.0),
@@ -15,6 +21,8 @@ for cycle in range(10):
         value = simulated_reading(s.low, s.high)
         s.add_reading(value)
         status = s.classify(value) if is_valid(value) else "BAD"
+        save_reading(conn, now, s.name, value if is_valid(value) else None, status)
+            
         if status in ("HIGH", "LOW"):
             print(f"{now} ALARM: {s.name} {status} ({value} {s.unit})")
         else:

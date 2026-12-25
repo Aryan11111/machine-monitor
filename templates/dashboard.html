@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta http-equiv="refresh" content="2">
+        <title>Machine Monitor</title>
+        <style>
+            body { font-family: sans-serif; margin: 2rem; }
+            table { border-collapse: collapse; margin-bottom: 2rem; }
+            th, td { border: 1px solid #ccc; padding: 6px 12px; text-align: left; }
+            .OK { background: #d4edda; }
+            .HIGH, .LOW { background: #f8d7da; font-weight: bold; }
+            .BAD { background: #fff3cd; }
+        </style>
+    </head>
+    <body>
+        <h1>Machine Monitor</h1>
+
+        <h2>Latest Readings</h2>
+        <table>
+            <tr>
+                <th>Sensor</th>
+                <th>Timestamp</th>
+                <th>Value</th>
+                <th>Status</th>
+            </tr>
+            {% for sensor, timestamp, value, status in latest %}
+            <tr class="{{ status }}">
+                <td>{{ sensor }}</td>
+                <td>{{ timestamp }}</td>
+                <td>{{  value if value is not none else "-" }}</td>
+                <td>{{ status }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4">No readings yet. Run live_monitor.py.</td>
+            </tr>
+            {% endfor %}
+        </table>    
+    </body>
+</html>
